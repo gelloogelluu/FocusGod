@@ -13,7 +13,10 @@ using System.Web.Script.Serialization;
 using System.Windows.Automation;
 using System.Windows.Forms;
 
-namespace FocusGuard
+[assembly: System.Reflection.AssemblyTitle("FocusGod")]
+[assembly: System.Reflection.AssemblyProduct("FocusGod")]
+
+namespace FocusGod
 {
     public sealed class Settings
     {
@@ -206,7 +209,7 @@ namespace FocusGuard
         protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000; return p; } }
         internal WarningForm(string rule, bool tab)
         {
-            Text = "专注守卫 · 娱乐提醒"; FormBorderStyle = FormBorderStyle.FixedToolWindow;
+            Text = "FocusGod · 娱乐提醒"; FormBorderStyle = FormBorderStyle.FixedToolWindow;
             ShowInTaskbar = false; TopMost = true; StartPosition = FormStartPosition.Manual;
             ClientSize = new Size(380, 185); BackColor = Color.FromArgb(25, 36, 54);
             ForeColor = Color.White; Font = new Font("Microsoft YaHei UI", 10);
@@ -226,8 +229,9 @@ namespace FocusGuard
 
     internal sealed class MainForm : Form
     {
-        static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FocusGuard");
+        static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FocusGod");
         static readonly string SettingsPath = Path.Combine(DataDirectory, "settings.json");
+        static readonly string LegacySettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FocusGuard", "settings.json");
         Settings settings;
         TextBox domains, processes;
         ComboBox action;
@@ -248,12 +252,12 @@ namespace FocusGuard
         public MainForm()
         {
             settings = LoadSettings();
-            Text = "专注守卫 FocusGuard"; StartPosition = FormStartPosition.CenterScreen;
+            Text = "FocusGod"; StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(820, 740); MinimumSize = new Size(790, 750);
             Font = new Font("Microsoft YaHei UI", 10); BackColor = Color.FromArgb(244, 247, 251);
             ForeColor = Color.FromArgb(30, 45, 65); AutoScaleMode = AutoScaleMode.Dpi;
             BuildUI();
-            tray = new NotifyIcon { Icon = SystemIcons.Shield, Text = "专注守卫 · 已暂停", Visible = true };
+            tray = new NotifyIcon { Icon = SystemIcons.Shield, Text = "FocusGod · 已暂停", Visible = true };
             var menu = new ContextMenuStrip();
             menu.Items.Add("打开控制面板", null, delegate { Restore(); });
             menu.Items.Add("开始 / 暂停检测", null, delegate { Toggle(); });
@@ -276,7 +280,7 @@ namespace FocusGuard
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Controls.Add(root);
             var heading = new Panel { Dock = DockStyle.Fill };
-            heading.Controls.Add(new Label { Text = "专注守卫", Font = new Font(Font.FontFamily, 25, FontStyle.Bold), AutoSize = true, Location = new Point(0, 0) });
+            heading.Controls.Add(new Label { Text = "FocusGod", Font = new Font(Font.FontFamily, 25, FontStyle.Bold), AutoSize = true, Location = new Point(0, 0) });
             heading.Controls.Add(new Label { Text = "少一点分心，把时间留给重要的事。", AutoSize = true, Location = new Point(3, 50), ForeColor = Color.SlateGray });
             root.Controls.Add(heading, 0, 0);
             var statusPanel = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(228, 236, 248), Margin = new Padding(0, 0, 0, 16) };
@@ -321,16 +325,17 @@ namespace FocusGuard
         {
             try
             {
-                if (File.Exists(SettingsPath))
+                string source = File.Exists(SettingsPath) ? SettingsPath : LegacySettingsPath;
+                if (File.Exists(source))
                 {
-                    var s = new JavaScriptSerializer().Deserialize<Settings>(File.ReadAllText(SettingsPath));
+                    var s = new JavaScriptSerializer().Deserialize<Settings>(File.ReadAllText(source));
                     if (s == null || s.Domains == null || s.Processes == null) throw new InvalidDataException();
                     s.Domains = s.Domains.Select(Rules.NormalizeDomain).Where(x => x.Length > 0).Distinct().ToArray();
                     s.Processes = s.Processes.Select(Rules.NormalizeProcess).Where(x => x.Length > 0).Distinct().ToArray();
                     return s;
                 }
             }
-            catch (Exception ex) { MessageBox.Show("设置文件无法读取，将使用默认设置。\n" + ex.Message, "专注守卫"); }
+            catch (Exception ex) { MessageBox.Show("设置文件无法读取，将使用默认设置。\n" + ex.Message, "FocusGod"); }
             return new Settings();
         }
         bool Save()
@@ -360,7 +365,7 @@ namespace FocusGuard
             state.Text = monitoring ? "● 正在守护专注" : "● 已暂停";
             detail.Text = monitoring ? "只检测前台窗口；关闭面板后继续在系统托盘运行。" : "开始后，自动检查当前正在使用的应用或网页。";
             toggle.Text = monitoring ? "暂停检测" : "开始检测";
-            tray.Text = monitoring ? "专注守卫 · 检测中" : "专注守卫 · 已暂停";
+            tray.Text = monitoring ? "FocusGod · 检测中" : "FocusGod · 已暂停";
             Log(monitoring ? "已开始检测。" : "已暂停检测。");
         }
         string ExemptionKey(Detection d) { return d.Window.ToInt64() + "|" + d.Rule; }
@@ -430,7 +435,7 @@ namespace FocusGuard
             if (!exiting && e.CloseReason == CloseReason.UserClosing)
             {
                 e.Cancel = true; Hide();
-                tray.ShowBalloonTip(2500, "专注守卫", monitoring ? "正在后台检测。双击托盘图标打开面板，右键可暂停或退出。" : "检测已暂停。双击托盘图标打开面板。", ToolTipIcon.Info);
+                tray.ShowBalloonTip(2500, "FocusGod", monitoring ? "正在后台检测。双击托盘图标打开面板，右键可暂停或退出。" : "检测已暂停。双击托盘图标打开面板。", ToolTipIcon.Info);
                 return;
             }
             monitoring = false; generation++; timer.Stop(); CancelWarning(); tray.Visible = false; tray.Dispose();
@@ -449,9 +454,9 @@ namespace FocusGuard
             if (args.Length > 0 && args[0] == "--self-test") return SelfTest.Run(args.Length > 1 ? args[1] : "test-results.txt");
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
             bool created;
-            using (var mutex = new Mutex(true, "Local\\FocusGuard.Desktop.Singleton", out created))
+            using (var mutex = new Mutex(true, "Local\\FocusGod.Desktop.Singleton", out created))
             {
-                if (!created) { MessageBox.Show("专注守卫已经在运行，请双击系统托盘中的图标打开。", "专注守卫"); return 0; }
+                if (!created) { MessageBox.Show("FocusGod 已经在运行，请双击系统托盘中的图标打开。", "FocusGod"); return 0; }
                 var form = new MainForm();
                 if (args.Length > 1 && args[0] == "--preview")
                 {

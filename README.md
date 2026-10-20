@@ -1,10 +1,10 @@
-# 专注守卫 FocusGuard
+# FocusGod
 
 Windows 桌面工具：检测当前正在使用的娱乐网站或桌面应用，弹出提醒，倒计时后关闭娱乐标签页或应用窗口。默认限制 Bilibili、抖音、知乎。
 
 ## 使用
 
-1. 双击 `FocusGuard.exe`。需要 Windows 10/11 和 .NET Framework 4.8（通常系统已自带），无需安装 Python 或其他依赖。
+1. 双击 `FocusGod.exe`。需要 Windows 10/11 和 .NET Framework 4.8（通常系统已自带），无需安装 Python 或其他依赖。
 2. 网站名单每行一个域名，例如 `bilibili.com`。同时匹配 `www.bilibili.com` 等子域名。可以增删名单。
 3. 应用名单每行一个进程名，例如 `douyin.exe`，可在任务管理器“详细信息”中确认。应用版本的实际进程名可能不同。
 4. 默认“只关闭当前娱乐标签页”，提醒倒计时为 5 秒。点击“开始检测”才会开始工作。
@@ -23,7 +23,7 @@ Windows 桌面工具：检测当前正在使用的娱乐网站或桌面应用，
 - 当用户按住 Ctrl / Shift / Alt / Win 时不发送关闭标签页快捷键。普通权限软件可能无法操作以管理员权限运行的浏览器或应用；推荐让双方均以普通权限运行。
 - 本工具用于自我提醒，用户可以暂停或退出，不提供防卸载或强制管控。
 
-设置保存在 `%LOCALAPPDATA%\FocusGuard\settings.json`。活动记录仅保存在本次运行的内存中，退出即清除。首次启动保持暂停，不配置开机自启。
+设置保存在 `%LOCALAPPDATA%\FocusGod\settings.json`。首次启动新版时会读取旧版 `%LOCALAPPDATA%\FocusGuard\settings.json`；保存设置后写入新位置。活动记录仅保存在本次运行的内存中，退出即清除。首次启动保持暂停，不配置开机自启。
 
 ## 源码构建与验证
 
@@ -31,7 +31,7 @@ Windows 桌面工具：检测当前正在使用的娱乐网站或桌面应用，
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
-$p = Start-Process -FilePath .\FocusGuard.exe -ArgumentList '--self-test', 'test-results.txt' -Wait -PassThru -WindowStyle Hidden
+$p = Start-Process -FilePath .\FocusGod.exe -ArgumentList '--self-test', 'test-results.txt' -Wait -PassThru -WindowStyle Hidden
 Get-Content .\test-results.txt
 ```
 
